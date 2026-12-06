@@ -1,0 +1,21 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace VetClinicSystem.Models.Entities;
+
+// Veteriner hekimin haftalık müsaitlik dilimleri
+public class VeterinarianAvailability
+{
+    public int Id { get; set; }
+
+    public int VeterinarianId { get; set; }
+    public Veterinarian Veterinarian { get; set; } = null!;
+
+    [Required]
+    public DayOfWeek DayOfWeek { get; set; }
+
+    [Required]
+    public TimeOnly StartTime { get; set; }
+
+    [Required]
+    public TimeOnly EndTime { get; set; }
+}
