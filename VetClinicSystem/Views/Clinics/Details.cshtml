@@ -1,0 +1,49 @@
+@model VetClinicSystem.Models.Entities.Clinic
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.Name</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Kliniklere Dön</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <p class="mb-1"><strong>Adres:</strong> @Model.Address</p>
+        <p class="mb-1"><strong>Telefon:</strong> @Model.PhoneNumber</p>
+        <p class="mb-0"><strong>Çalışma Saatleri:</strong> @Model.OpeningTime.ToString("HH:mm") - @Model.ClosingTime.ToString("HH:mm")</p>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Sunulan Hizmetler (@Model.Services.Count)</h2>
+@if (!Model.Services.Any())
+{
+    <p class="text-muted">Bu klinikte henüz tanımlı hizmet yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th>Açıklama</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Services)
+                {
+                    <tr>
+                        <td class="fw-semibold">@s.Name</td>
+                        <td>@(s.Description ?? "-")</td>
+                        <td>@s.DurationMinutes dk</td>
+                        <td>@s.Price.ToString("N2") TL</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

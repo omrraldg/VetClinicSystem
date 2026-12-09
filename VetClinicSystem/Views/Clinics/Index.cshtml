@@ -1,0 +1,50 @@
+@model List<VetClinicSystem.Models.Entities.Clinic>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veteriner Klinikleri</h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Klinik Ekle</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı klinik bulunmamaktadır.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var clinic in Model)
+        {
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="card-title text-primary">@clinic.Name</h5>
+                            <span class="badge bg-light text-dark border">
+                                @clinic.OpeningTime.ToString("HH:mm") - @clinic.ClosingTime.ToString("HH:mm")
+                            </span>
+                        </div>
+                        <p class="card-text mb-1"><strong>Adres:</strong> @clinic.Address</p>
+                        <p class="card-text mb-2"><strong>Telefon:</strong> @clinic.PhoneNumber</p>
+                        <div class="small text-muted mb-3">
+                            @clinic.Services.Count hizmet &bull; @clinic.Veterinarians.Count veteriner hekim
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@clinic.Id" class="btn btn-outline-info btn-sm">Detay</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@clinic.Id" class="btn btn-outline-warning btn-sm">Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@clinic.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

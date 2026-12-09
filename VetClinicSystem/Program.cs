@@ -2,12 +2,18 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Data;
 using VetClinicSystem.Models.Entities;
+using VetClinicSystem.Services.Implementations;
+using VetClinicSystem.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Veritabanı (PostgreSQL) bağlantısı
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// 2. Uygulama Servis Katmanı (MVC, REST API ve MCP aynı servisleri kullanır)
+builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 
 // 2. ASP.NET Core Identity ve Rol Yapılandırması
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

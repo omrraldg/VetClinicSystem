@@ -1,0 +1,25 @@
+@model VetClinicSystem.Models.Entities.Clinic
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 text-danger mb-3">Kliniği Sil</h2>
+                <p><strong>@Model.Name</strong> kliniğini silmek istediğinize emin misiniz?</p>
+                <p class="small text-muted mb-3">
+                    Adres: @Model.Address<br />
+                    Bağlı Hizmet Sayısı: @Model.Services.Count | Veteriner Sayısı: @Model.Veterinarians.Count
+                </p>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary ms-2">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
