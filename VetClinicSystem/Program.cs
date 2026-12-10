@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // 2. Uygulama Servis Katmanı (MVC, REST API ve MCP aynı servisleri kullanır)
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
+builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
 
 // 2. ASP.NET Core Identity ve Rol Yapılandırması
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

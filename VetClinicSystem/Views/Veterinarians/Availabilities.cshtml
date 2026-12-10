@@ -1,0 +1,107 @@
+@model VetClinicSystem.Models.ViewModels.VeterinarianAvailabilityViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+
+    string GunAdi(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        DayOfWeek.Saturday => "Cumartesi",
+        DayOfWeek.Sunday => "Pazar",
+        _ => d.ToString()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">@Model.VeterinarianName — Müsaitlik Saatleri</h1>
+        <small class="text-muted">@Model.ClinicName (Klinik Çalışma Saatleri: @Model.ClinicOpeningTime.ToString("HH:mm") - @Model.ClinicClosingTime.ToString("HH:mm"))</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Veterinerlere Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Yeni Müsaitlik Dilimi Ekle</h2>
+                <form asp-action="AddAvailability" method="post">
+                    <input type="hidden" asp-for="VeterinarianId" />
+
+                    <div class="mb-3">
+                        <label asp-for="DayOfWeek" class="form-label"></label>
+                        <select asp-for="DayOfWeek" class="form-select">
+                            <option value="@DayOfWeek.Monday">Pazartesi</option>
+                            <option value="@DayOfWeek.Tuesday">Salı</option>
+                            <option value="@DayOfWeek.Wednesday">Çarşamba</option>
+                            <option value="@DayOfWeek.Thursday">Perşembe</option>
+                            <option value="@DayOfWeek.Friday">Cuma</option>
+                            <option value="@DayOfWeek.Saturday">Cumartesi</option>
+                            <option value="@DayOfWeek.Sunday">Pazar</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="StartTime" class="form-label"></label>
+                            <input asp-for="StartTime" type="time" class="form-control" />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="EndTime" class="form-label"></label>
+                            <input asp-for="EndTime" type="time" class="form-control" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Saat Dilimi Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Tanımlı Müsaitlik Dilimleri</h2>
+                @if (!Model.ExistingAvailabilities.Any())
+                {
+                    <div class="alert alert-info mb-0">Henüz müsaitlik saati tanımlanmamış. Hayvan sahipleri sadece burada eklenen saat aralıklarına randevu alabilir.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Gün</th>
+                                    <th>Başlangıç</th>
+                                    <th>Bitiş</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var slot in Model.ExistingAvailabilities)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@GunAdi(slot.DayOfWeek)</td>
+                                        <td>@slot.StartTime.ToString("HH:mm")</td>
+                                        <td>@slot.EndTime.ToString("HH:mm")</td>
+                                        <td class="text-end">
+                                            <form asp-action="DeleteAvailability" method="post" class="d-inline">
+                                                <input type="hidden" name="availabilityId" value="@slot.Id" />
+                                                <input type="hidden" name="veterinarianId" value="@Model.VeterinarianId" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

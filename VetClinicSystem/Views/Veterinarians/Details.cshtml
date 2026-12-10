@@ -1,0 +1,82 @@
+@model VetClinicSystem.Models.Entities.Veterinarian
+@{
+    ViewData["Title"] = Model.FullName;
+
+    string GunAdi(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        DayOfWeek.Saturday => "Cumartesi",
+        DayOfWeek.Sunday => "Pazar",
+        _ => d.ToString()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.FullName</h1>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Availabilities" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Müsaitlik Yönet</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <p class="mb-1"><strong>Klinik:</strong> @Model.Clinic.Name (@Model.Clinic.OpeningTime.ToString("HH:mm") - @Model.Clinic.ClosingTime.ToString("HH:mm"))</p>
+        <p class="mb-1"><strong>Uzmanlık Alanları:</strong> @Model.Specialization</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Bio))
+        {
+            <p class="mb-0 mt-2 text-muted">@Model.Bio</p>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <h2 class="h5 mb-3">Verebildiği Hizmetler</h2>
+        @if (!Model.VeterinarianServices.Any())
+        {
+            <p class="text-muted">Tanımlı hizmet yok.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var vs in Model.VeterinarianServices)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@vs.Service.Name</span>
+                        <span class="text-muted small">@vs.Service.DurationMinutes dk &bull; @vs.Service.Price.ToString("N2") TL</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h5 mb-3">Haftalık Müsaitlik Saatleri</h2>
+        @if (!Model.Availabilities.Any())
+        {
+            <p class="text-muted">Henüz müsaitlik saati tanımlanmamış.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var slot in Model.Availabilities
+                    .OrderBy(a => a.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)a.DayOfWeek)
+                    .ThenBy(a => a.StartTime))
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <strong>@GunAdi(slot.DayOfWeek)</strong>
+                        <span>@slot.StartTime.ToString("HH:mm") - @slot.EndTime.ToString("HH:mm")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

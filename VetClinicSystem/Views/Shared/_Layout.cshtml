@@ -29,6 +29,15 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Services" asp-action="Index">Hizmetler</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
+                        </li>
+                        @if (User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold text-success" asp-controller="Veterinarians" asp-action="MySchedule">Müsaitlik Saatlerim</a>
+                            </li>
+                        }
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
