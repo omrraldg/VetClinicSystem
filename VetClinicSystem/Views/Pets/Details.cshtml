@@ -1,0 +1,98 @@
+@model VetClinicSystem.Models.Entities.Pet
+@{
+    ViewData["Title"] = Model.Name;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.Name</h1>
+    <div class="d-flex gap-2">
+        @if (!User.IsInRole("Veteriner") || User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning btn-sm">Düzenle</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="row g-0">
+        @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+        {
+            <div class="col-md-4">
+                <img src="@Model.PhotoUrl" alt="@Model.Name" class="img-fluid rounded-start h-100 w-100" style="object-fit: cover; max-height: 280px;" />
+            </div>
+        }
+        <div class="col-md-@(string.IsNullOrEmpty(Model.PhotoUrl) ? "12" : "8")">
+            <div class="card-body">
+                <h5 class="card-title text-primary">@Model.Name <span class="badge bg-secondary ms-1">@Model.Species</span></h5>
+                <p class="mb-1"><strong>Irk:</strong> @Model.Breed</p>
+                <p class="mb-1"><strong>Doğum Tarihi:</strong> @Model.DateOfBirth.ToString("dd.MM.yyyy")</p>
+                <p class="mb-1"><strong>Kilo:</strong> @Model.WeightKg.ToString("0.##") kg</p>
+                <p class="mb-0"><strong>Sahibi:</strong> @(Model.Owner?.FullName ?? "-") (@(Model.Owner?.Email ?? ""))</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Aşı Geçmişi ve Takvimi (@Model.Vaccinations.Count)</h2>
+    <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-success btn-sm">+ Yeni Aşı Kaydı</a>
+</div>
+
+@if (!Model.Vaccinations.Any())
+{
+    <div class="alert alert-info">Bu evcil hayvan için henüz aşı kaydı bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle border">
+            <thead class="table-light">
+                <tr>
+                    <th>Aşı Adı</th>
+                    <th>Yapıldığı Tarih</th>
+                    <th>Sonraki Doz</th>
+                    <th>Notlar</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vac in Model.Vaccinations.OrderByDescending(v => v.DateAdministered))
+                {
+                    <tr>
+                        <td class="fw-semibold">@vac.VaccineName</td>
+                        <td>@vac.DateAdministered.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @if (vac.NextDueDate.HasValue)
+                            {
+                                <span>@vac.NextDueDate.Value.ToString("dd.MM.yyyy")</span>
+                                if (vac.NextDueDate.Value < today)
+                                {
+                                    <span class="badge bg-danger ms-1">Gecikmiş</span>
+                                }
+                                else if (vac.NextDueDate.Value <= today.AddDays(30))
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">Yaklaşıyor</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success ms-1">Planlı</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td>@(vac.Notes ?? "-")</td>
+                        <td class="text-end">
+                            <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@vac.Id" class="btn btn-outline-warning btn-sm">Düzenle</a>
+                            <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@vac.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

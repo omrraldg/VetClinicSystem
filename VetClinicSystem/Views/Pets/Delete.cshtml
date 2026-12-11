@@ -1,0 +1,21 @@
+@model VetClinicSystem.Models.Entities.Pet
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 text-danger mb-3">Evcil Hayvanı Sil</h2>
+                <p><strong>@Model.Name</strong> (@Model.Species - @Model.Breed) kaydını ve bağlı aşı geçmişini silmek istediğinize emin misiniz?</p>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary ms-2">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

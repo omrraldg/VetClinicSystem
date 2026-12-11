@@ -32,6 +32,14 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">
+                                    @(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Hastalar" : "Hayvanlarım")
+                                </a>
+                            </li>
+                        }
                         @if (User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item">
