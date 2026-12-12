@@ -39,6 +39,11 @@
                                     @(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Hastalar" : "Hayvanlarım")
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Appointments" asp-action="Index">
+                                    @(User.IsInRole("Admin") ? "Randevular" : "Randevularım")
+                                </a>
+                            </li>
                         }
                         @if (User.IsInRole("Veteriner"))
                         {

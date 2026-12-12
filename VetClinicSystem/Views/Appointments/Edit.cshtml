@@ -1,0 +1,45 @@
+@model VetClinicSystem.Models.ViewModels.AppointmentEditViewModel
+@{
+    ViewData["Title"] = "Randevu Saatini Değiştir";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Randevu Tarih / Saat Değiştir</h2>
+                <p class="small text-muted mb-4">
+                    <strong>Evcil Hayvan:</strong> @Model.PetName<br />
+                    <strong>Hizmet:</strong> @Model.ServiceName (@Model.DurationMinutes dk)<br />
+                    <strong>Veteriner:</strong> @Model.VeterinarianName
+                </p>
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AppointmentDate" class="form-label"></label>
+                        <input asp-for="AppointmentDate" type="date" class="form-control" />
+                        <span asp-validation-for="AppointmentDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="StartTime" class="form-label"></label>
+                        <input asp-for="StartTime" type="time" class="form-control" />
+                        <span asp-validation-for="StartTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">Güncelle</button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

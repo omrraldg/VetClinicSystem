@@ -17,6 +17,7 @@ builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
 builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // 2. ASP.NET Core Identity ve Rol Yapılandırması
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

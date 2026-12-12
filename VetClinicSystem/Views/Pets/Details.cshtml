@@ -96,3 +96,48 @@ else
         </table>
     </div>
 }
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h2 class="h5 mb-0">Muayene ve Randevu Geçmişi (@Model.Appointments.Count)</h2>
+    @if (!User.IsInRole("Veteriner"))
+    {
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary btn-sm">+ Yeni Randevu Al</a>
+    }
+</div>
+
+@if (!Model.Appointments.Any())
+{
+    <div class="alert alert-light border">Bu evcil hayvan için henüz randevu kaydı bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle border">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th>Muayene Notu</th>
+                    <th class="text-end">Detay</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ap in Model.Appointments.OrderByDescending(a => a.AppointmentDate).ThenByDescending(a => a.StartTime))
+                {
+                    <tr>
+                        <td>@ap.AppointmentDate.ToString("dd.MM.yyyy") @ap.StartTime.ToString("HH:mm")</td>
+                        <td>@ap.Service.Name</td>
+                        <td>@ap.Veterinarian.FullName</td>
+                        <td>@ap.Status</td>
+                        <td>@(string.IsNullOrWhiteSpace(ap.ExaminationNotes) ? "-" : ap.ExaminationNotes)</td>
+                        <td class="text-end">
+                            <a asp-controller="Appointments" asp-action="Details" asp-route-id="@ap.Id" class="btn btn-outline-primary btn-sm">Aç</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,92 @@
+@model List<VetClinicSystem.Models.Entities.Appointment>
+@using VetClinicSystem.Models.Enums
+@{
+    ViewData["Title"] = User.IsInRole("Admin") ? "Tüm Randevular" : "Randevularım";
+    var selectedStatus = ViewBag.SelectedStatus as AppointmentStatus?;
+
+    (string Text, string BadgeClass) DurumBilgisi(AppointmentStatus s) => s switch
+    {
+        AppointmentStatus.Pending => ("Bekliyor", "bg-warning text-dark"),
+        AppointmentStatus.Approved => ("Onaylandı", "bg-success"),
+        AppointmentStatus.Rejected => ("Reddedildi", "bg-danger"),
+        AppointmentStatus.Completed => ("Tamamlandı", "bg-primary"),
+        AppointmentStatus.Cancelled => ("İptal Edildi", "bg-secondary"),
+        _ => (s.ToString(), "bg-secondary")
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (!User.IsInRole("Veteriner"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+    }
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <label for="status" class="col-form-label fw-semibold">Duruma Göre Filtrele:</label>
+    </div>
+    <div class="col-auto">
+        <select name="status" id="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tümü</option>
+            <option value="@AppointmentStatus.Pending" selected="@(selectedStatus == AppointmentStatus.Pending)">Bekliyor</option>
+            <option value="@AppointmentStatus.Approved" selected="@(selectedStatus == AppointmentStatus.Approved)">Onaylandı</option>
+            <option value="@AppointmentStatus.Completed" selected="@(selectedStatus == AppointmentStatus.Completed)">Tamamlandı</option>
+            <option value="@AppointmentStatus.Rejected" selected="@(selectedStatus == AppointmentStatus.Rejected)">Reddedildi</option>
+            <option value="@AppointmentStatus.Cancelled" selected="@(selectedStatus == AppointmentStatus.Cancelled)">İptal Edildi</option>
+        </select>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Gösterilecek randevu bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle border">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih & Saat</th>
+                    <th>Evcil Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner / Klinik</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    var badge = DurumBilgisi(a.Status);
+                    <tr>
+                        <td>
+                            <strong>@a.AppointmentDate.ToString("dd.MM.yyyy")</strong><br />
+                            <small class="text-muted">@a.StartTime.ToString("HH:mm") - @a.EndTime.ToString("HH:mm") (@a.DurationMinutes dk)</small>
+                        </td>
+                        <td>
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@a.PetId" class="text-decoration-none fw-semibold">@a.Pet.Name</a>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                            {
+                                <br /><small class="text-muted">@a.Pet.Owner?.FullName</small>
+                            }
+                        </td>
+                        <td>@a.Service.Name</td>
+                        <td>
+                            @a.Veterinarian.FullName<br />
+                            <small class="text-muted">@a.Veterinarian.Clinic.Name</small>
+                        </td>
+                        <td>@a.Price.ToString("N2") TL</td>
+                        <td><span class="badge @badge.BadgeClass">@badge.Text</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-outline-primary btn-sm">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
