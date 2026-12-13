@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Data;
 using VetClinicSystem.Models.Enums;
 using VetClinicSystem.Models.ViewModels;
+using VetClinicSystem.Services.Interfaces;
 
 namespace VetClinicSystem.Controllers;
 
@@ -11,10 +13,12 @@ namespace VetClinicSystem.Controllers;
 public class AdminController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly IClinicService _clinicService;
 
-    public AdminController(AppDbContext context)
+    public AdminController(AppDbContext context, IClinicService clinicService)
     {
         _context = context;
+        _clinicService = clinicService;
     }
 
     public async Task<IActionResult> Index()
@@ -30,5 +34,13 @@ public class AdminController : Controller
         };
 
         return View(model);
+    }
+
+    // REST API (/api/reports/revenue ve /api/veterinarians) üzerinden canlı veri çeken Raporlama sayfası
+    public async Task<IActionResult> Reports()
+    {
+        var clinics = await _clinicService.GetAllAsync();
+        ViewBag.Clinics = new SelectList(clinics, "Id", "Name");
+        return View();
     }
 }
