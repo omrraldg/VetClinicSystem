@@ -1,0 +1,53 @@
+@{
+    ViewData["Title"] = "MCP Erişim Token'ı";
+    var token = ViewBag.McpToken as string ?? "";
+    var endpoint = ViewBag.McpEndpoint as string ?? "http://localhost:5296/mcp";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 text-primary mb-2">Yapay Zekâ Asistanı (MCP) Erişim Token'ı</h1>
+                <p class="text-muted small mb-4">
+                    Bu token yalnızca <strong>@ViewBag.UserEmail</strong> hesabınıza aittir (7 gün geçerlidir).
+                    MCP araçları bu token ile yalnızca sizin verilerinize erişebilir.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">MCP Sunucu Adresi (Streamable HTTP)</label>
+                    <input type="text" class="form-control font-monospace" value="@endpoint" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Authorization Header Değeri</label>
+                    <div class="input-group">
+                        <input type="text" id="mcpHeaderVal" class="form-control font-monospace small" value="Bearer @token" readonly />
+                        <button class="btn btn-outline-primary" type="button" onclick="copyText('mcpHeaderVal')">Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="alert alert-light border small mt-4 mb-0">
+                    <strong>MCP Inspector ile Test Adımları:</strong>
+                    <ol class="mb-0 mt-1">
+                        <li>Terminalde <code>npx @@modelcontextprotocol/inspector</code> çalıştırın.</li>
+                        <li><strong>Transport Type:</strong> <code>Streamable HTTP</code> seçin.</li>
+                        <li><strong>URL:</strong> <code>@endpoint</code> yazın.</li>
+                        <li><strong>Authentication / Custom Headers</strong> kısmına <code>Authorization</code> başlığı olarak yukarıdaki <code>Bearer ...</code> değerini yapıştırın.</li>
+                        <li><strong>Connect</strong> -> <strong>Tools</strong> sekmesinden <code>hayvanlarim</code>, <code>uygun_saatler</code>, <code>asi_takvimi</code> ve <code>randevu_olustur</code> araçlarını çağırın.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyText(id) {
+            const el = document.getElementById(id);
+            el.select();
+            navigator.clipboard.writeText(el.value);
+        }
+    </script>
+}

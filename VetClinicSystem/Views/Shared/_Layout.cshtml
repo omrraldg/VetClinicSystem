@@ -63,6 +63,9 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item me-2">
+                                <a class="btn btn-outline-primary btn-sm" asp-controller="Account" asp-action="McpToken">MCP Token</a>
+                            </li>
+                            <li class="nav-item me-2">
                                 <span class="nav-link text-dark">
                                     @User.Identity.Name
                                     @if (User.IsInRole("Admin"))

@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetClinicSystem.Data;
+using VetClinicSystem.Mcp;
 using VetClinicSystem.Models.Entities;
 using VetClinicSystem.Models.ViewModels;
 
@@ -10,13 +12,16 @@ public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly McpTokenService _mcpTokenService;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        McpTokenService mcpTokenService)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _mcpTokenService = mcpTokenService;
     }
 
     [HttpGet]
@@ -107,6 +112,26 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult AccessDenied()
     {
+        return View();
+    }
+
+    // Giriş yapmış kullanıcıya MCP Inspector / Claude Desktop / VS Code için kişisel Bearer Token üretir
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> McpToken()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var token = _mcpTokenService.GenerateToken(user.Id, user.Email ?? user.UserName!, roles);
+
+        ViewBag.McpToken = token;
+        ViewBag.McpEndpoint = $"{Request.Scheme}://{Request.Host}/mcp";
+        ViewBag.UserEmail = user.Email;
         return View();
     }
 }

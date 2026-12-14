@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Data;
+using VetClinicSystem.Mcp;
 using VetClinicSystem.Models.Entities;
 using VetClinicSystem.Services.Implementations;
 using VetClinicSystem.Services.Interfaces;
@@ -36,14 +38,14 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddDefaultTokenProviders();
 
 // Giriş yapmayan veya yetkisiz kullanıcıların yönlendirileceği sayfalar
-// API isteklerinde HTML yönlendirmesi (302) yerine doğru HTTP durum kodları (401 / 403) döndürülür
+// API ve MCP isteklerinde HTML yönlendirmesi (302) yerine doğru HTTP durum kodları (401 / 403) döndürülür
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.Events.OnRedirectToLogin = ctx =>
     {
-        if (ctx.Request.Path.StartsWithSegments("/api"))
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
@@ -53,7 +55,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
     options.Events.OnRedirectToAccessDenied = ctx =>
     {
-        if (ctx.Request.Path.StartsWithSegments("/api"))
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
         {
             ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.CompletedTask;
@@ -62,6 +64,29 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
+
+// 4. MCP (Model Context Protocol) Sunucusu ve Kullanıcı Bazlı Bearer Token Yetkilendirmesi
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddDataProtection();
+builder.Services.AddSingleton<McpTokenService>();
+
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(
+        McpTokenAuthenticationHandler.SchemeName,
+        _ => { });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("McpPolicy", policy =>
+    {
+        policy.AddAuthenticationSchemes(
+            McpTokenAuthenticationHandler.SchemeName,
+            IdentityConstants.ApplicationScheme);
+        policy.RequireAuthenticatedUser();
+    });
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -86,6 +111,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// MCP ucu yetkilendirme ile korunur (Bearer Token veya oturum cookie'si zorunlu)
+app.MapMcp("/mcp").RequireAuthorization("McpPolicy");
 
 app.MapControllerRoute(
     name: "default",
