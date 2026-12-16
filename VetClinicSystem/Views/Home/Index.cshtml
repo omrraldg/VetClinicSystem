@@ -2,25 +2,88 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="p-5 mb-4 bg-light rounded-3 border">
-    <div class="container-fluid py-3">
+<div class="p-5 mb-4 bg-white rounded-3 border shadow-sm">
+    <div class="container-fluid py-2">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">
+            ASP.NET Core MVC (.NET 10) &bull; PostgreSQL &bull; REST API &bull; MCP
+        </span>
         <h1 class="display-5 fw-bold text-primary">VetClinicSystem</h1>
-        <p class="col-md-8 fs-5 text-muted">
-            Veteriner kliniği randevu, muayene ve aşı takip sistemi. Evcil dostlarınızın sağlığını tek yerden güvenle yönetin.
+        <p class="col-md-9 fs-5 text-muted">
+            Çoklu klinik destekli Veteriner Kliniği Randevu ve Hasta Takip Sistemi. Evcil dostlarınızın muayene geçmişini, aşı takvimini ve randevularını tek yerden güvenle yönetin.
         </p>
 
         @if (User.Identity?.IsAuthenticated == true)
         {
-            <div class="alert alert-success d-inline-block mt-2 mb-0">
-                Hoş geldiniz, <strong>@User.Identity.Name</strong>!
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-danger">Admin Paneli</a>
+                    <a asp-controller="Admin" asp-action="Reports" class="btn btn-dark">Raporlar (REST API)</a>
+                }
+                else if (User.IsInRole("Veteriner"))
+                {
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-success">Randevularım</a>
+                    <a asp-controller="Veterinarians" asp-action="MySchedule" class="btn btn-outline-success">Müsaitlik Saatlerim</a>
+                }
+                else
+                {
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-primary">Evcil Hayvanlarım</a>
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-success">+ Yeni Randevu Al</a>
+                }
+                <a asp-controller="Account" asp-action="McpToken" class="btn btn-outline-primary">MCP Token</a>
             </div>
         }
         else
         {
-            <div class="mt-3">
-                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg me-2">Hemen Üye Ol</a>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">Hemen Üye Ol</a>
                 <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg">Giriş Yap</a>
+                <a asp-controller="Clinics" asp-action="Index" class="btn btn-outline-info btn-lg">Klinikleri İncele</a>
             </div>
         }
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm feature-card">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Klinikler ve Hizmetler</h5>
+                <p class="card-text text-muted small">
+                    Birden fazla veteriner kliniğinin çalışma saatlerini, muayene, aşı, cerrahi ve bakım hizmetlerini süre ve ücret bilgileriyle görüntüleyin.
+                </p>
+                <a asp-controller="Clinics" asp-action="Index" class="btn btn-outline-primary btn-sm">Klinikler</a>
+                <a asp-controller="Services" asp-action="Index" class="btn btn-outline-success btn-sm ms-1">Hizmetler</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm feature-card">
+            <div class="card-body">
+                <h5 class="card-title text-success">Uzman Veteriner Hekimler</h5>
+                <p class="card-text text-muted small">
+                    Hekimlerin uzmanlık alanlarını, verebildikleri hizmetleri ve haftalık müsaitlik dilimlerini inceleyerek çakışmasız randevu alın.
+                </p>
+                <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-outline-info btn-sm">Veterinerleri Gör</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm feature-card">
+            <div class="card-body">
+                <h5 class="card-title text-dark">Aşı Takvimi &amp; Yapay Zekâ (MCP)</h5>
+                <p class="card-text text-muted small">
+                    Evcil hayvanlarınızın aşı geçmişini ve yaklaşan dozlarını takip edin; MCP sunucusu sayesinde yapay zekâ asistanından doğrudan sorgulayın.
+                </p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-dark btn-sm">Hayvanlarım</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark btn-sm">Giriş Yap</a>
+                }
+            </div>
+        </div>
     </div>
 </div>
