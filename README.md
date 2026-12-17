@@ -234,15 +234,13 @@ Uygulama, `ModelContextProtocol.AspNetCore` paketi ile **`/mcp`** adresinde Stre
 
 ## 6. Ekran Görüntüleri
 
-> *(Ekran görüntüleri `docs/screenshots/` klasöründe saklanmaktadır.)*
-
-- **Ana Sayfa ve Admin Paneli:**
-  ![Admin Paneli](docs/screenshots/admin-panel.png)
+- **Admin Paneli:**
+  ![Admin Paneli](Docs/Screenshot/Admin-Panel.png)
 - **Evcil Hayvan ve Aşı Takibi:**
-  ![Evcil Hayvan Detay](docs/screenshots/pet-details.png)
+  ![Evcil Hayvan Detay](Docs/Screenshot/Pet-details.png)
 - **Randevu Alma ve Çakışma Kontrolü:**
-  ![Randevu Sistemi](docs/screenshots/appointments.png)
+  ![Randevu Sistemi](Docs/Screenshot/pet-randevu.png)
 - **REST API Raporlama Ekranı:**
-  ![REST API Raporlar](docs/screenshots/reports-api.png)
-- **MCP Inspector Araç Çağrıları (`asi_takvimi`, `uygun_saatler`, `randevu_olustur`):**
-  ![MCP Inspector](docs/screenshots/mcp-inspector.png)
+  ![REST API Raporlar](Docs/Screenshot/reports-api.png)
+- **MCP Inspector Araç Çağrıları (`hayvanlarim`, `asi_takvimi`, `uygun_saatler`, `randevu_olustur`):**
+  ![MCP Inspector](Docs/Screenshot/mcp.png)

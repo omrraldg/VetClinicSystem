@@ -22,8 +22,6 @@ public class ReportService : IReportService
     {
         // İptal edilen ve reddedilen randevuları hariç tut
         var query = _context.Appointments
-            .Include(a => a.Service)
-                .ThenInclude(s => s.Clinic)
             .Where(a => a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.Rejected)
             .AsQueryable();
 
@@ -42,22 +40,34 @@ public class ReportService : IReportService
             query = query.Where(a => a.AppointmentDate <= toDate.Value);
         }
 
-        // LINQ GroupBy ile hizmet türüne göre randevu sayısı ve ciro raporu
-        return await query
+        // LINQ GroupBy ile hizmet türüne göre randevu sayısı ve ciro raporu (PostgreSQL SQL uyumlu)
+        var grouped = await query
             .GroupBy(a => new
             {
                 a.ServiceId,
                 ServiceName = a.Service.Name,
                 ClinicName = a.Service.Clinic.Name
             })
-            .Select(g => new ServiceRevenueReportDto(
+            .Select(g => new
+            {
                 g.Key.ServiceId,
                 g.Key.ServiceName,
                 g.Key.ClinicName,
-                g.Count(),
-                g.Count(x => x.Status == AppointmentStatus.Completed),
-                g.Sum(x => x.Price)))
+                AppointmentCount = g.Count(),
+                CompletedCount = g.Sum(x => x.Status == AppointmentStatus.Completed ? 1 : 0),
+                TotalRevenue = g.Sum(x => x.Price)
+            })
             .OrderByDescending(r => r.TotalRevenue)
             .ToListAsync();
+
+        return grouped
+            .Select(r => new ServiceRevenueReportDto(
+                r.ServiceId,
+                r.ServiceName,
+                r.ClinicName,
+                r.AppointmentCount,
+                r.CompletedCount,
+                r.TotalRevenue))
+            .ToList();
     }
 }

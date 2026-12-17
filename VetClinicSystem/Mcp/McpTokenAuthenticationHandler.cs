@@ -22,18 +22,30 @@ public class McpTokenAuthenticationHandler : AuthenticationHandler<Authenticatio
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (!Request.Headers.TryGetValue("Authorization", out var headerValue))
+        string? token = null;
+
+        // 1. Öncelik: Authorization: Bearer <token> başlığı
+        if (Request.Headers.TryGetValue("Authorization", out var headerValue))
+        {
+            var header = headerValue.ToString();
+            if (header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                token = header["Bearer ".Length..].Trim();
+            }
+        }
+
+        // 2. Alternatif: Custom Header desteklemeyen MCP istemcileri için ?access_token=<token>
+        if (string.IsNullOrWhiteSpace(token) &&
+            Request.Query.TryGetValue("access_token", out var queryToken))
+        {
+            token = queryToken.ToString().Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(token))
         {
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        var header = headerValue.ToString();
-        if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-        {
-            return Task.FromResult(AuthenticateResult.NoResult());
-        }
-
-        var token = header["Bearer ".Length..].Trim();
         var payload = _tokenService.ValidateToken(token);
         if (payload is null)
         {

@@ -20,7 +20,15 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Authorization Header Değeri</label>
+                    <label class="form-label fw-semibold">Token Dahil Hızlı Bağlantı URL'si (Headers alanı yoksa bunu kullanın)</label>
+                    <div class="input-group">
+                        <input type="text" id="mcpUrlWithToken" class="form-control font-monospace small" value="@($"{endpoint}?access_token={Uri.EscapeDataString(token)}")" readonly />
+                        <button class="btn btn-success" type="button" onclick="copyText('mcpUrlWithToken')">URL'yi Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Authorization Header Değeri (Alternatif)</label>
                     <div class="input-group">
                         <input type="text" id="mcpHeaderVal" class="form-control font-monospace small" value="Bearer @token" readonly />
                         <button class="btn btn-outline-primary" type="button" onclick="copyText('mcpHeaderVal')">Kopyala</button>
